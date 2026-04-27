@@ -29,7 +29,7 @@ class GSPath(CloudPath):
 
     @property
     def drive(self) -> str:
-        return self.bucket
+        pass
 
     def mkdir(self, parents=False, exist_ok=False, mode: Optional[Any] = None):
         # not possible to make empty directory on cloud storage
@@ -93,7 +93,7 @@ class GSPath(CloudPath):
 
     @property
     def etag(self):
-        return self.client._get_metadata(self).get("etag")
+        pass
 
     @property
     def md5(self) -> Optional[str]:

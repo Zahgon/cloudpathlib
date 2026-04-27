@@ -15,12 +15,7 @@ BoundedCloudPath = TypeVar("BoundedCloudPath", bound=CloudPath)
 
 def register_client_class(key: str) -> Callable:
     def decorator(cls: type) -> type:
-        if not issubclass(cls, Client):
-            raise TypeError("Only subclasses of Client can be registered.")
-        implementation_registry[key]._client_class = cls
-        implementation_registry[key].name = key
-        cls._cloud_meta = implementation_registry[key]
-        return cls
+        pass
 
     return decorator
 
@@ -106,7 +101,7 @@ class Client(abc.ABC, Generic[BoundedCloudPath]):
     def set_as_default_client(self) -> None:
         """Set this client instance as the default one used when instantiating cloud path
         instances for this cloud without a client specified."""
-        self.__class__._default_client = self
+        pass
 
     def CloudPath(self, cloud_path: Union[str, BoundedCloudPath], *parts: str) -> BoundedCloudPath:
         return self._cloud_meta.path_class(cloud_path, *parts, client=self)  # type: ignore
@@ -115,12 +110,7 @@ class Client(abc.ABC, Generic[BoundedCloudPath]):
         """Clears the contents of the cache folder.
         Does not remove folder so it can keep being written to.
         """
-        if self._local_cache_dir.exists():
-            for p in self._local_cache_dir.iterdir():
-                if p.is_file():
-                    p.unlink()
-                else:
-                    shutil.rmtree(p)
+        pass
 
     @abc.abstractmethod
     def _download_file(

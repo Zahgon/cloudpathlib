@@ -48,10 +48,7 @@ class LocalClient(Client):
         is instantiated without a storage directory being explicitly provided. In this usage,
         "storage" refers to the local storage that simulates the cloud.
         """
-        if cls._default_storage_temp_dir is None:
-            cls._default_storage_temp_dir = TemporaryDirectory()
-            _temp_dirs_to_clean.append(cls._default_storage_temp_dir)
-        return Path(cls._default_storage_temp_dir.name)
+        pass
 
     @classmethod
     def reset_default_storage_dir(cls) -> Path:
@@ -60,8 +57,7 @@ class LocalClient(Client):
         a storage directory. In this usage, "storage" refers to the local storage that simulates
         the cloud.
         """
-        cls._default_storage_temp_dir = None
-        return cls.get_default_storage_dir()
+        pass
 
     @property
     def local_storage_dir(self) -> Path:
@@ -69,11 +65,7 @@ class LocalClient(Client):
         the one that simulates the cloud. If no storage directory was provided on instantiating the
         client, the default storage directory for this client class is used.
         """
-        if self._local_storage_dir is None:
-            # No explicit local storage was provided on instantiating the client.
-            # Use the default storage directory for this class.
-            return self.get_default_storage_dir()
-        return Path(self._local_storage_dir)
+        pass
 
     def _cloud_path_to_local(self, cloud_path: "LocalPath") -> Path:
         return self.local_storage_dir / cloud_path._no_prefix
@@ -215,5 +207,4 @@ _temp_dirs_to_clean: List[TemporaryDirectory] = []
 
 @atexit.register
 def clean_temp_dirs():
-    for temp_dir in _temp_dirs_to_clean:
-        temp_dir.cleanup()
+    pass

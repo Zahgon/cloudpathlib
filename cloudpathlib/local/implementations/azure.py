@@ -47,7 +47,7 @@ class LocalAzureBlobPath(LocalPath):
 
     @property
     def drive(self) -> str:
-        return self.container
+        pass
 
     def mkdir(self, parents=False, exist_ok=False, mode: Optional[Any] = None):
         # not possible to make empty directory on blob storage
@@ -55,7 +55,7 @@ class LocalAzureBlobPath(LocalPath):
 
     @property
     def container(self) -> str:
-        return self._no_prefix.split("/", 1)[0]
+        pass
 
     @property
     def blob(self) -> str:
@@ -69,7 +69,7 @@ class LocalAzureBlobPath(LocalPath):
 
     @property
     def etag(self):
-        return self.client._md5(self)
+        pass
 
     @property
     def md5(self) -> str:

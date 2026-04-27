@@ -9,7 +9,7 @@ import re
 
 @functools.cache
 def _is_case_sensitive(flavour):
-    return flavour.normcase("Aa") == "Aa"
+    pass
 
 
 # fnmatch.translate() returns a regular expression that includes a prefix and
@@ -54,8 +54,7 @@ def _make_selector(pattern_parts, flavour, case_sensitive):
 
 @functools.lru_cache(maxsize=256)
 def _compile_pattern(pat, case_sensitive):
-    flags = re.NOFLAG if case_sensitive else re.IGNORECASE
-    return re.compile(fnmatch.translate(pat), flags).match
+    pass
 
 
 @functools.lru_cache()
@@ -72,29 +71,7 @@ def _compile_pattern_lines(pattern_lines, case_sensitive):
     argument supplied to these methods must also have its path separators and
     newlines swapped.
     """
-
-    # Match the start of the path, or just after a path separator
-    parts = ["^"]
-    for part in pattern_lines.splitlines(keepends=True):
-        if part == "*\n":
-            part = r".+\n"
-        elif part == "*":
-            part = r".+"
-        else:
-            # Any other component: pass to fnmatch.translate(). We slice off
-            # the common prefix and suffix added by translate() to ensure that
-            # re.DOTALL is not set, and the end of the string not matched,
-            # respectively. With DOTALL not set, '*' wildcards will not match
-            # path separators, because the '.' characters in the pattern will
-            # not match newlines.
-            part = fnmatch.translate(part)[_FNMATCH_SLICE]
-        parts.append(part)
-    # Match the end of the path, always.
-    parts.append(r"\Z")
-    flags = re.MULTILINE
-    if not case_sensitive:
-        flags |= re.IGNORECASE
-    return re.compile("".join(parts), flags=flags)
+    pass
 
 
 class _Selector:

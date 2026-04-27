@@ -9,28 +9,19 @@ from .cloudpath import CloudPath
 
 
 def _check_first_arg(*args, **kwargs):
-    return isinstance(args[0], CloudPath)
+    pass
 
 
 def _check_first_arg_first_index(*args, **kwargs):
-    return isinstance(args[0][0], CloudPath)
+    pass
 
 
 def _check_first_arg_or_root_dir(*args, **kwargs):
-    return isinstance(args[0], CloudPath) or isinstance(kwargs.get("root_dir", None), CloudPath)
+    pass
 
 
 def _patch_factory(original_version, cpl_version, cpl_check=_check_first_arg):
-    _original = original_version
-
-    def _patched_version(*args, **kwargs):
-        if cpl_check(*args, **kwargs):
-            return cpl_version(*args, **kwargs)
-        else:
-            return _original(*args, **kwargs)
-
-    original_version = _patched_version
-    return _patched_version
+    pass
 
 
 class _OpenPatch:
@@ -62,61 +53,59 @@ def patch_open(original_open=None):
 
 
 def _cloudpath_fspath(path):
-    return path  # no op, since methods should all handle cloudpaths when patched
+    pass
 
 
 def _cloudpath_os_listdir(path="."):
-    return list(path.iterdir())
+    pass
 
 
 def _cloudpath_lstat(path, *, dir_fd=None):
-    return path.stat()
+    pass
 
 
 def _cloudpath_mkdir(path, *, dir_fd=None):
-    return path.mkdir()
+    pass
 
 
 def _cloudpath_os_makedirs(name, mode=0o777, exist_ok=False):
-    return CloudPath.mkdir(name, parents=True, exist_ok=exist_ok)
+    pass
 
 
 def _cloudpath_os_remove(path, *, dir_fd=None):
-    return path.unlink(missing_ok=False)  # os.remove raises if missing
+    pass
 
 
 def _cloudpath_os_removedirs(name):
-    for d in name.parents:
-        d.rmdir()
+    pass
 
 
 def _cloudpath_os_rename(src, dst, *, src_dir_fd=None, dst_dir_fd=None):
-    return src.rename(dst)
+    pass
 
 
 def _cloudpath_os_renames(old, new):
-    old.rename(new)  # move file
-    _cloudpath_os_removedirs(old)  # remove previous directories if empty
+    pass
 
 
 def _cloudpath_os_replace(src, dst, *, src_dir_fd=None, dst_dir_fd=None):
-    return src.rename(dst)
+    pass
 
 
 def _cloudpath_os_rmdir(path, *, dir_fd=None):
-    return path.rmdir()
+    pass
 
 
 def _cloudpath_os_scandir(path="."):
-    return path.iterdir()
+    pass
 
 
 def _cloudpath_os_stat(path, *, dir_fd=None, follow_symlinks=True):
-    return path.stat()
+    pass
 
 
 def _cloudpath_os_unlink(path, *, dir_fd=None):
-    return path.unlink()
+    pass
 
 
 def _cloudpath_os_walk(top, topdown=True, onerror=None, followlinks=False):
@@ -124,67 +113,55 @@ def _cloudpath_os_walk(top, topdown=True, onerror=None, followlinks=False):
     # we follow the same convention, but since these could get used downstream,
     # this method may need to be changed to return absolute CloudPath objects
     # if it becomes a compatibility problem with major downstream libraries
-    yield from top.walk(top_down=topdown, on_error=onerror, follow_symlinks=followlinks)
+    pass
 
 
 def _cloudpath_os_path_basename(path):
-    return path.name
+    pass
 
 
 def __common(parts):
-    i = 0
-
-    try:
-        while all(item[i] == parts[0][i] for item in parts[1:]):
-            i += 1
-    except IndexError:
-        pass
-
-    return parts[0][:i]
+    pass
 
 
 def _cloudpath_os_path_commonpath(paths):
-    common = __common([p.parts for p in paths])
-    return paths[0].client.CloudPath(*common)
+    pass
 
 
 def _cloudpath_os_path_commonprefix(list):
-    common = __common([str(p) for p in list])
-    return common
+    pass
 
 
 def _cloudpath_os_path_dirname(path):
-    return path.parent
+    pass
 
 
 def _cloudpath_os_path_getatime(path):
-    return (path.stat().st_atime,)
+    pass
 
 
 def _cloudpath_os_path_getmtime(path):
-    return (path.stat().st_mtime,)
+    pass
 
 
 def _cloudpath_os_path_getctime(path):
-    return (path.stat().st_ctime,)
+    pass
 
 
 def _cloudpath_os_path_getsize(path):
-    return (path.stat().st_size,)
+    pass
 
 
 def _cloudpath_os_path_join(path, *paths):
-    for p in paths:
-        path /= p
-    return path
+    pass
 
 
 def _cloudpath_os_path_split(path):
-    return path.parent, path.name
+    pass
 
 
 def _cloudpath_os_path_splitext(path):
-    return str(path)[: -len(path.suffix)], path.suffix
+    pass
 
 
 class _OSPatch:
@@ -265,25 +242,7 @@ def patch_os_functions():
 
 def _get_root_dir_pattern_from_pathname(pathname):
     # get first wildcard
-    for i, part in enumerate(pathname.parts):
-        if "*" in part or "?" in part or "[" in part:
-            root_parts = pathname.parts[:i]
-            pattern_parts = pathname.parts[i:]
-            break
-    else:
-        # No wildcards found, treat the entire path as root_dir with empty pattern
-        root_parts = pathname.parts
-        pattern_parts = []
-
-    root_dir = pathname._new_cloudpath(*root_parts)
-
-    # Handle empty pattern case - use "*" to match all files in directory
-    if not pattern_parts:
-        pattern = "*"
-    else:
-        pattern = "/".join(pattern_parts)
-
-    return root_dir, pattern
+    pass
 
 
 def _cloudpath_glob_iglob(
@@ -291,48 +250,13 @@ def _cloudpath_glob_iglob(
 ):
     # if both are cloudpath, root_dir and pathname must share a parent, otherwise we don't know
     # where to start the pattern
-    if isinstance(pathname, CloudPath) and isinstance(root_dir, CloudPath):
-        if not pathname.is_relative_to(root_dir):
-            raise InvalidGlobArgumentsError(
-                f"If both are CloudPaths, root_dir ({root_dir}) must be a parent of pathname ({pathname})."
-            )
-
-        else:
-            pattern = pathname.relative_to(root_dir)
-
-    elif isinstance(pathname, CloudPath):
-        if root_dir is not None:
-            raise InvalidGlobArgumentsError(
-                "If pathname is a CloudPath, root_dir must also be a CloudPath or None."
-            )
-
-        root_dir, pattern = _get_root_dir_pattern_from_pathname(pathname)
-
-    elif isinstance(root_dir, CloudPath):
-        pattern = pathname
-
-    else:
-        raise InvalidGlobArgumentsError(
-            "At least one of pathname or root_dir must be a CloudPath."
-        )
-
-    # CloudPath automatically detects recursive patterns from ** or / in the pattern
-    # No need to pass recursive parameter
-    return root_dir.glob(pattern)
+    pass
 
 
 def _cloudpath_glob_glob(
     pathname, *, root_dir=None, dir_fd=None, recursive=False, include_hidden=False
 ):
-    return list(
-        _cloudpath_glob_iglob(
-            pathname,
-            root_dir=root_dir,
-            dir_fd=dir_fd,
-            recursive=recursive,
-            include_hidden=include_hidden,
-        )
-    )
+    pass
 
 
 class _GlobPatch:

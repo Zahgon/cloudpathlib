@@ -29,7 +29,7 @@ class S3Path(CloudPath):
 
     @property
     def drive(self) -> str:
-        return self.bucket
+        pass
 
     def mkdir(self, parents=False, exist_ok=False, mode: Optional[Any] = None):
         # not possible to make empty directory on s3
@@ -78,15 +78,8 @@ class S3Path(CloudPath):
 
     @property
     def key(self) -> str:
-        key = self._no_prefix_no_drive
-
-        # key should never have starting slash for
-        # use with boto, etc.
-        if key.startswith("/"):
-            key = key[1:]
-
-        return key
+        pass
 
     @property
     def etag(self):
-        return self.client._get_metadata(self).get("etag")
+        pass

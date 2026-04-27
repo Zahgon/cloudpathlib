@@ -27,4 +27,4 @@ class CloudPathInfo:
         return self.cloud_path.is_file(follow_symlinks=follow_symlinks)
 
     def is_symlink(self) -> bool:
-        return False
+        pass

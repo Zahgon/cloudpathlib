@@ -181,7 +181,7 @@ class HttpClient(Client):
             base_url += "/"
 
         def _simple_links(html: str) -> Iterable[str]:
-            return re.findall(r'<a\s+href="([^"]+)"', html)
+            pass
 
         parser: Callable[[str], Iterable[str]] = (
             self.custom_list_page_parser

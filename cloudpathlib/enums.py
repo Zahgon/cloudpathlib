@@ -35,10 +35,4 @@ class FileCacheMode(str, Enum):
         Returns:
             FileCacheMode enum value if the env var is defined, else None.
         """
-
-        env_string = os.environ.get("CLOUDPATHLIB_FILE_CACHE_MODE", "").lower()
-
-        if not env_string:
-            return None
-        else:
-            return cls(env_string)
+        pass

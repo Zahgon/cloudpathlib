@@ -34,8 +34,7 @@ class HttpPath(CloudPath):
     @property
     def _local(self) -> Path:
         """Cached local version of the file."""
-        # remove params, query, fragment to get local path
-        return self.client._local_cache_dir / self._url.path.lstrip("/")
+        pass
 
     def _dispatch_to_path(self, func: str, *args, **kwargs) -> Any:
         sup = super()._dispatch_to_path(func, *args, **kwargs)
@@ -50,21 +49,21 @@ class HttpPath(CloudPath):
 
     @property
     def parsed_url(self) -> urllib.parse.ParseResult:
-        return self._url
+        pass
 
     @property
     def drive(self) -> str:
         # For HTTP paths, no drive; use .anchor for scheme + netloc
-        return self._url.netloc
+        pass
 
     @property
     def anchor(self) -> str:
-        return f"{self._url.scheme}://{self._url.netloc}/"
+        pass
 
     @property
     def _no_prefix_no_drive(self) -> str:
         # netloc appears in anchor and drive for httppath; so don't double count
-        return self._str[len(self.anchor) - 1 :]
+        pass
 
     def is_dir(self, follow_symlinks: bool = True) -> bool:
         if not self.exists():
@@ -132,11 +131,11 @@ class HttpPath(CloudPath):
 
     @property
     def name(self) -> str:
-        return self._path.name
+        pass
 
     @property
     def parents(self) -> Tuple["HttpPath", ...]:
-        return super().parents + (self._new_cloudpath(""),)
+        pass
 
     def get(self, **kwargs) -> Tuple[http.client.HTTPResponse, bytes]:
         """Issue a get request with `urllib.request.Request`"""
@@ -144,11 +143,11 @@ class HttpPath(CloudPath):
 
     def put(self, **kwargs) -> Tuple[http.client.HTTPResponse, bytes]:
         """Issue a put request with `urllib.request.Request`"""
-        return self.client.request(self, "PUT", **kwargs)
+        pass
 
     def post(self, **kwargs) -> Tuple[http.client.HTTPResponse, bytes]:
         """Issue a post request with `urllib.request.Request`"""
-        return self.client.request(self, "POST", **kwargs)
+        pass
 
     def delete(self, **kwargs) -> Tuple[http.client.HTTPResponse, bytes]:
         """Issue a delete request with `urllib.request.Request`"""
@@ -156,7 +155,7 @@ class HttpPath(CloudPath):
 
     def head(self, **kwargs) -> Tuple[http.client.HTTPResponse, bytes]:
         """Issue a head request with `urllib.request.Request`"""
-        return self.client.request(self, "HEAD", **kwargs)
+        pass
 
 
 @register_path_class("https")

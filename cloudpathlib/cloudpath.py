@@ -128,8 +128,7 @@ class CloudImplementation:
 
     @property
     def client_class(self) -> Type["Client"]:
-        self.validate_completeness()
-        return self._client_class
+        pass
 
     @property
     def path_class(self) -> Type["CloudPath"]:
@@ -146,11 +145,7 @@ CloudPathT = TypeVar("CloudPathT", bound="CloudPath")
 
 def register_path_class(key: str) -> Callable[[Type[CloudPathT]], Type[CloudPathT]]:
     def decorator(cls: Type[CloudPathT]) -> Type[CloudPathT]:
-        if not issubclass(cls, CloudPath):
-            raise TypeError("Only subclasses of CloudPath can be registered.")
-        implementation_registry[key]._path_class = cls
-        cls._cloud_meta = implementation_registry[key]
-        return cls
+        pass
 
     return decorator
 
@@ -313,11 +308,11 @@ class CloudPath(metaclass=CloudPathMeta):
 
     @property
     def _no_prefix(self) -> str:
-        return self._str[len(self.anchor) :]
+        pass
 
     @property
     def _no_prefix_no_drive(self) -> str:
-        return self._str[len(self.anchor) + len(self.drive) :]
+        pass
 
     @overload
     @classmethod
@@ -333,14 +328,7 @@ class CloudPath(metaclass=CloudPathMeta):
     def is_valid_cloudpath(
         cls, path: Union[str, "CloudPath"], raise_on_error: bool = False
     ) -> Union[bool, TypeGuard[Self]]:
-        valid = str(path).lower().startswith(cls.cloud_prefix.lower())
-
-        if raise_on_error and not valid:
-            raise InvalidPrefixError(
-                f"'{path}' is not a valid path since it does not start with '{cls.cloud_prefix}'"
-            )
-
-        return valid
+        pass
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}('{self}')"
@@ -439,7 +427,7 @@ class CloudPath(metaclass=CloudPathMeta):
 
     @property
     def anchor(self) -> str:
-        return self.cloud_prefix
+        pass
 
     def as_uri(self) -> str:
         return str(self)
@@ -459,7 +447,7 @@ class CloudPath(metaclass=CloudPathMeta):
 
     @classmethod
     def from_uri(cls, uri: str) -> Self:
-        return cls(uri)
+        pass
 
     def _glob_checks(self, pattern: Union[str, os.PathLike]) -> str:
         if isinstance(pattern, os.PathLike):
@@ -697,88 +685,7 @@ class CloudPath(metaclass=CloudPathMeta):
         force_overwrite_to_cloud: Optional[bool] = None,  # extra kwarg not in pathlib
     ) -> "IO[Any]":
         # if trying to call open on a directory that exists
-        exists_on_cloud = self.exists()
-
-        if exists_on_cloud and not self.is_file():
-            raise CloudPathIsADirectoryError(
-                f"Cannot open directory, only files. Tried to open ({self})"
-            )
-
-        if not exists_on_cloud and any(m in mode for m in ("r", "a")):
-            raise CloudPathFileNotFoundError(
-                f"File opened for read or append, but it does not exist on cloud: {self}"
-            )
-
-        if mode == "x" and self.exists():
-            raise CloudPathFileExistsError(f"Cannot open existing file ({self}) for creation.")
-
-        # TODO: consider streaming from client rather than DLing entire file to cache
-        self._refresh_cache(force_overwrite_from_cloud=force_overwrite_from_cloud)
-
-        # create any directories that may be needed if the file is new
-        if not self._local.exists():
-            self._local.parent.mkdir(parents=True, exist_ok=True)
-            original_mtime = 0.0
-        else:
-            original_mtime = self._local.stat().st_mtime
-
-        buffer = self._local.open(
-            mode=mode,
-            buffering=buffering,
-            encoding=encoding,
-            errors=errors,
-            newline=newline,
-        )
-
-        # write modes need special on closing the buffer
-        if any(m in mode for m in ("w", "+", "x", "a")):
-            # dirty, handle, patch close
-            wrapped_close = buffer.close
-
-            # since we are pretending this is a cloud file, upload it to the cloud
-            # when the buffer is closed
-            def _patched_close_upload(*args, **kwargs) -> None:
-                wrapped_close(*args, **kwargs)
-
-                # we should be idempotent and not upload again if
-                # we already ran our close method patch
-                if not self._dirty:
-                    return
-
-                # original mtime should match what was in the cloud; because of system clocks or rounding
-                # by the cloud provider, the new version in our cache is "older" than the original version;
-                # explicitly set the new modified time to be after the original modified time.
-                if self._local.stat().st_mtime < original_mtime:
-                    new_mtime = original_mtime + 1
-                    os.utime(self._local, times=(new_mtime, new_mtime))
-
-                self._upload_local_to_cloud(force_overwrite_to_cloud=force_overwrite_to_cloud)
-                self._dirty = False
-
-            buffer.close = _patched_close_upload  # type: ignore
-
-            # keep reference in case we need to close when __del__ is called on this object
-            self._handle = buffer
-
-            # opened for write, so mark dirty
-            self._dirty = True
-
-        # if we don't want any cache around, remove the cache
-        # as soon as the file is closed
-        if self.client.file_cache_mode == FileCacheMode.close_file:
-            # this may be _patched_close_upload, in which case we need to
-            # make sure to call that first so the file gets uploaded
-            wrapped_close_for_cache = buffer.close
-
-            def _patched_close_empty_cache(*args, **kwargs):
-                wrapped_close_for_cache(*args, **kwargs)
-
-                # remove local file as last step on closing
-                self.clear_cache()
-
-            buffer.close = _patched_close_empty_cache  # type: ignore
-
-        return buffer
+        pass
 
     def replace(self, target: Self) -> Self:
         if type(self) is not type(target):
@@ -822,7 +729,7 @@ class CloudPath(metaclass=CloudPathMeta):
 
     def samefile(self, other_path: Union[str, os.PathLike]) -> bool:
         # all cloud paths are absolute and the paths are used for hash
-        return self == other_path
+        pass
 
     def unlink(self, missing_ok: bool = True) -> None:
         # Note: missing_ok defaults to False in pathlib, but changing the default now would be a breaking change.
@@ -871,11 +778,10 @@ class CloudPath(metaclass=CloudPathMeta):
         errors: Optional[str] = None,
         newline: Optional[str] = None,
     ) -> str:
-        with self.open(mode="r", encoding=encoding, errors=errors, newline=newline) as f:
-            return f.read()
+        pass
 
     def is_junction(self):
-        return False  # only windows paths can be junctions, not cloudpaths
+        pass
 
     # ====================== DISPATCHED TO POSIXPATH FOR PURE PATHS ======================
     # Methods that are dispatched to exactly how pathlib.PurePosixPath would calculate it on
@@ -923,13 +829,13 @@ class CloudPath(metaclass=CloudPathMeta):
         return self._dispatch_to_path("__truediv__", other)
 
     def joinpath(self, *pathsegments: Union[str, os.PathLike]) -> Self:
-        return self._dispatch_to_path("joinpath", *pathsegments)
+        pass
 
     def absolute(self) -> Self:
-        return self
+        pass
 
     def is_absolute(self) -> bool:
-        return True
+        pass
 
     def resolve(self, strict: bool = False) -> Self:
         return self
@@ -952,31 +858,14 @@ class CloudPath(metaclass=CloudPathMeta):
         return self._path.relative_to(other._path, **kwargs)  # type: ignore[call-arg]
 
     def is_relative_to(self, other: Self) -> bool:
-        try:
-            self.relative_to(other)
-            return True
-        except ValueError:
-            return False
+        pass
 
     @property
     def name(self) -> str:
-        return self._dispatch_to_path("name")
+        pass
 
     def full_match(self, pattern: str, case_sensitive: Optional[bool] = None) -> bool:
-        if sys.version_info < (3, 13):
-            raise NotImplementedError("full_match requires Python 3.13 or higher")
-
-        # strip scheme from start of pattern before testing
-        if pattern.startswith(self.anchor + self.drive):
-            pattern = pattern[len(self.anchor + self.drive) :]
-        elif pattern.startswith(self.anchor):
-            # for http paths, keep leading slash
-            pattern = pattern[len(self.anchor) - 1 :]
-
-        # remove drive, which is kept on normal dispatch to pathlib
-        return PurePosixPath(self._no_prefix_no_drive).full_match(  # type: ignore[attr-defined]
-            pattern, case_sensitive=case_sensitive
-        )
+        pass
 
     def match(self, path_pattern: str, case_sensitive: Optional[bool] = None) -> bool:
         # strip scheme from start of pattern before testing
@@ -999,50 +888,42 @@ class CloudPath(metaclass=CloudPathMeta):
 
     @property
     def parent(self) -> Self:
-        return self._dispatch_to_path("parent")
+        pass
 
     @property
     def parents(self) -> Tuple[Self, ...]:
-        return self._dispatch_to_path("parents")
+        pass
 
     @property
     def parts(self) -> Tuple[str, ...]:
-        parts = self._dispatch_to_path("parts")
-        if parts[0] == "/":
-            parts = parts[1:]
-
-        return (self.anchor, *parts)
+        pass
 
     @property
     def stem(self) -> str:
-        return self._dispatch_to_path("stem")
+        pass
 
     @property
     def suffix(self) -> str:
-        return self._dispatch_to_path("suffix")
+        pass
 
     @property
     def suffixes(self) -> List[str]:
-        return self._dispatch_to_path("suffixes")
+        pass
 
     def with_stem(self, stem: str) -> Self:
-        try:
-            return self._dispatch_to_path("with_stem", stem)
-        except AttributeError:
-            # with_stem was only added in python 3.9, so we fallback for compatibility
-            return self.with_name(stem + self.suffix)
+        pass
 
     def with_name(self, name: str) -> Self:
-        return self._dispatch_to_path("with_name", name)
+        pass
 
     def with_segments(self, *pathsegments) -> Self:
         """Create a new CloudPath with the same client out of the given segments.
         The first segment will be interpreted as the bucket/container name.
         """
-        return self._new_cloudpath("/".join(pathsegments))
+        pass
 
     def with_suffix(self, suffix: str) -> Self:
-        return self._dispatch_to_path("with_suffix", suffix)
+        pass
 
     # ====================== DISPATCHED TO LOCAL CACHE FOR CONCRETE PATHS ======================
     # Items that can be executed on the cached file on the local filesystem
@@ -1275,16 +1156,7 @@ class CloudPath(metaclass=CloudPathMeta):
         force_overwrite_to_cloud: Optional[bool] = None,
     ) -> Union[Path, Self]:
         """Copy self into target directory, preserving the filename."""
-        target_path = anypath.to_anypath(target_dir) / self.name
-
-        result = self._copy(
-            target_path,
-            follow_symlinks=follow_symlinks,
-            preserve_metadata=preserve_metadata,
-            force_overwrite_to_cloud=force_overwrite_to_cloud,
-            remove_src=False,
-        )
-        return cast(Union[Path, Self], result)
+        pass
 
     @overload
     def copytree(
@@ -1384,13 +1256,7 @@ class CloudPath(metaclass=CloudPathMeta):
         force_overwrite_to_cloud: Optional[bool] = None,
     ) -> Union[Path, Self]:
         """Move self to target location, removing the source."""
-        return self._copy(
-            target,
-            follow_symlinks=follow_symlinks,
-            preserve_metadata=preserve_metadata,
-            force_overwrite_to_cloud=force_overwrite_to_cloud,
-            remove_src=True,
-        )
+        pass
 
     @overload
     def move_into(
@@ -1427,30 +1293,17 @@ class CloudPath(metaclass=CloudPathMeta):
         force_overwrite_to_cloud: Optional[bool] = None,
     ) -> Union[Path, Self]:
         """Move self into target directory, preserving the filename and removing the source."""
-        target_path = anypath.to_anypath(target_dir) / self.name
-
-        result = self._copy(
-            target_path,
-            follow_symlinks=follow_symlinks,
-            preserve_metadata=preserve_metadata,
-            force_overwrite_to_cloud=force_overwrite_to_cloud,
-            remove_src=True,
-        )
-        return cast(Union[Path, Self], result)
+        pass
 
     def clear_cache(self):
         """Removes cache if it exists"""
-        if self._local.exists():
-            if self._local.is_file():
-                self._local.unlink()
-            else:
-                shutil.rmtree(self._local)
+        pass
 
     # ===========  private cloud methods ===============
     @property
     def _local(self) -> Path:
         """Cached local version of the file."""
-        return self.client._local_cache_dir / self._no_prefix
+        pass
 
     def _new_cloudpath(self, path: Union[str, os.PathLike], *parts: str) -> Self:
         """Use the scheme, client, cache dir of this cloudpath to instantiate
@@ -1519,24 +1372,7 @@ class CloudPath(metaclass=CloudPathMeta):
         force_overwrite_to_cloud: Optional[bool] = None,
     ) -> Self:
         """Uploads cache file at self._local to the cloud"""
-        # We should never try to be syncing entire directories; we should only
-        # cache and upload individual files.
-        if self._local.is_dir():
-            raise ValueError("Only individual files can be uploaded to the cloud")
-
-        uploaded = self._upload_file_to_cloud(
-            self._local, force_overwrite_to_cloud=force_overwrite_to_cloud
-        )
-
-        # force cache time to match cloud times
-        stats = self.stat()
-        os.utime(self._local, times=(stats.st_mtime, stats.st_mtime))
-
-        # reset dirty and handle now that this is uploaded
-        self._dirty = False
-        self._handle = None
-
-        return uploaded
+        pass
 
     def _upload_file_to_cloud(
         self,
@@ -1604,7 +1440,7 @@ class CloudPath(metaclass=CloudPathMeta):
     def validate(cls, v: str) -> Self:
         """Used as a Pydantic validator. See
         https://docs.pydantic.dev/2.0/usage/types/custom/"""
-        return cls(v)
+        pass
 
     @classmethod
     def __get_validators__(cls) -> Generator[Callable[[Any], Self], None, None]:
@@ -1616,7 +1452,7 @@ class CloudPath(metaclass=CloudPathMeta):
     def _validate(cls, value: Any) -> Self:
         """Used as a Pydantic validator. See
         https://pydantic-docs.helpmanual.io/usage/types/#custom-data-types"""
-        return cls(value)
+        pass
 
 
 # The function resolve is not available on Pure paths because it removes relative
@@ -1683,11 +1519,11 @@ class _CloudPathSelectable:
         return self._exists
 
     def is_symlink(self) -> bool:
-        return False
+        pass
 
     @property
     def name(self) -> str:
-        return self._name
+        pass
 
     def _make_child_relpath(self, part):
         # pathlib internals shortcut; makes a relative path, even if it doesn't actually exist

@@ -36,7 +36,7 @@ class AzureBlobPath(CloudPath):
 
     @property
     def drive(self) -> str:
-        return self.container
+        pass
 
     def mkdir(self, parents=False, exist_ok=False, mode: Optional[Any] = None):
         self.client._mkdir(self, parents=parents, exist_ok=exist_ok)
@@ -91,7 +91,7 @@ class AzureBlobPath(CloudPath):
 
     @property
     def container(self) -> str:
-        return self._no_prefix.split("/", 1)[0]
+        pass
 
     @property
     def blob(self) -> str:
@@ -105,7 +105,7 @@ class AzureBlobPath(CloudPath):
 
     @property
     def etag(self):
-        return self.client._get_metadata(self).get("etag", None)
+        pass
 
     @property
     def md5(self) -> str:

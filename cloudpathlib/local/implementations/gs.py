@@ -29,7 +29,7 @@ class LocalGSPath(LocalPath):
 
     @property
     def drive(self) -> str:
-        return self.bucket
+        pass
 
     def mkdir(self, parents=False, exist_ok=False, mode: Optional[Any] = None):
         # not possible to make empty directory on gs
@@ -52,7 +52,7 @@ class LocalGSPath(LocalPath):
 
     @property
     def etag(self):
-        return self.client._md5(self)
+        pass
 
     @property
     def md5(self) -> str:

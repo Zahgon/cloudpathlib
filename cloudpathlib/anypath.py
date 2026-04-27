@@ -60,12 +60,7 @@ class AnyPath(ABC):
     def validate(cls, v: str) -> Union[CloudPath, Path]:
         """Pydantic special method. See
         https://docs.pydantic.dev/2.0/usage/types/custom/"""
-        try:
-            return cls.__new__(cls, v)
-        except AnyPathTypeError as e:
-            # type errors no longer converted to validation errors
-            #  https://docs.pydantic.dev/2.0/migration/#typeerror-is-no-longer-converted-to-validationerror-in-validators
-            raise ValueError(e)
+        pass
 
     @classmethod
     def __get_validators__(cls):
@@ -77,8 +72,7 @@ class AnyPath(ABC):
     def _validate(cls, value) -> Union[CloudPath, Path]:
         """Used as a Pydantic validator. See
         https://pydantic-docs.helpmanual.io/usage/types/#custom-data-types"""
-        # Note __new__ is static method and not a class method
-        return cls.__new__(cls, value)
+        pass
 
 
 AnyPath.register(CloudPath)  # type: ignore
